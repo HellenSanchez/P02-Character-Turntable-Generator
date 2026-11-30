@@ -3,7 +3,6 @@ import maya.cmds as cmds
 from PySide6 import QtWidgets, QtCore
 
 # Get the character objects selected by the user.
-# Automatically group the selected objects.
 def get_selected_objects():
     selected_objects = cmds.ls(selection=True)
 
@@ -12,7 +11,13 @@ def get_selected_objects():
 
     return selected_objects
 
+# Automatically group the selected objects.
+
 # Create a circular turntable platform.
+def create_turntable_platform():
+    platform = cmds.polyCylinder(radius=3, height=0.2, name="turntablePlatform")
+
+    return platform
 
 # Create a 360-degree rotation animation.
 # Allow the user to adjust the rotation duration.
