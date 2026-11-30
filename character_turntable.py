@@ -15,7 +15,11 @@ def get_selected_objects():
 
 # Create a circular turntable platform.
 def create_turntable_platform():
-    platform = cmds.polyCylinder(radius=3, height=0.2, name="turntablePlatform")
+    platform = cmds.polyCylinder(
+        radius=3,
+        height=0.2,
+        name="turntablePlatform"
+    )
 
     return platform
 
