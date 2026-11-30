@@ -1,7 +1,16 @@
 # Import Maya commands and PySide6 modules.
+import maya.cmds as cmds
+from PySide6 import QtWidgets, QtCore
 
 # Get the character objects selected by the user.
 # Automatically group the selected objects.
+def get_selected_objects():
+    selected_objects = cmds.ls(selection=True)
+
+    if not selected_objects:
+        cmds.warning("Please select a character.")
+
+    return selected_objects
 
 # Create a circular turntable platform.
 
