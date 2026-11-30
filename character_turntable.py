@@ -2,28 +2,28 @@
 import maya.cmds as cmds
 from PySide6 import QtWidgets, QtCore
 
-# Get the 3D objects selected by the user.
-def get_selected_objects():
-    selected_objects = cmds.ls(selection=True)
+# Get the selected 3D models.
+def get_selected_3d_models():
+    selected_3d_models = cmds.ls(selection=True)
 
-    if not selected_objects:
-        cmds.warning("Please select an object.")
+    if not selected_3d_models:
+        cmds.warning("Please select a 3D model.")
 
-    return selected_objects
+    return selected_3d_models
 
-# Automatically group the selected objects.
-def group_selected_objects():
-    selected_objects = get_selected_objects()
+# Automatically group the selected 3D models.
+def group_selected_3d_models():
+    selected_3d_models = get_selected_3d_models()
 
-    if not selected_objects:
+    if not selected_3d_models:
         return
 
-    object_group = cmds.group(
-        selected_objects,
-        name="object_GRP"
+    model_group = cmds.group(
+        selected_3d_models,
+        name="model_GRP"
     )
 
-    return object_group
+    return model_group
 
 # Create a circular turntable platform.
 def create_turntable_platform():
@@ -48,7 +48,7 @@ def create_turntable_platform():
 # Allow the user to change the background color.
 # Add an option to enable or disable the ground plane.
 
-# Create the Character Turntable Generator GUI.
+# Create the 3D Model Turntable Generator GUI.
 
 # Add an input field for rotation duration.
 # Add an input field for camera distance.
