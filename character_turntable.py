@@ -1,6 +1,8 @@
 # Import Maya commands and PySide6 modules.
 import maya.cmds as cmds
 from PySide6 import QtWidgets, QtCore
+from shiboken6 import wrapInstance
+import maya.OpenMayaUI as omui
 
 # Get the selected 3D models.
 def get_selected_3d_models():
@@ -48,7 +50,57 @@ def create_turntable_platform():
 # Allow the user to change the background color.
 # Add an option to enable or disable the ground plane.
 
+# Get the main Maya window.
+def get_main_maya_win():
+    main_win = omui.MQtUtil.mainWindow()
+    return wrapInstance(int(main_win), QtWidgets.QWidget)
+
+
 # Create the 3D Model Turntable Generator GUI.
+class TurntableGeneratorGUI(QtWidgets.QDialog):
+
+    def __init__(self):
+        super().__init__(parent=get_main_maya_win())
+        self.setWindowTitle("3D Model Turntable Generator")
+        self.setWindowFlag(QtCore.Qt.WindowType.Tool)
+        self.create_layout()
+
+    # Create the main layout.
+    def create_layout(self):
+        self.main_lay = QtWidgets.QVBoxLayout()
+
+        # Add a Create Turntable button.
+        self.create_turntable_btn = QtWidgets.QPushButton(
+            "Create Turntable"
+        )
+        self.main_lay.addWidget(self.create_turntable_btn)
+
+        # Add a Create Camera button.
+        self.create_camera_btn = QtWidgets.QPushButton(
+            "Create Camera"
+        )
+        self.main_lay.addWidget(self.create_camera_btn)
+
+        # Add a Setup Lighting button.
+        self.setup_lighting_btn = QtWidgets.QPushButton(
+            "Setup Lighting"
+        )
+        self.main_lay.addWidget(self.setup_lighting_btn)
+
+        # Add a Preview Animation button.
+        self.preview_animation_btn = QtWidgets.QPushButton(
+            "Preview Animation"
+        )
+        self.main_lay.addWidget(self.preview_animation_btn)
+
+        # Add a Reset Settings button.
+        self.reset_settings_btn = QtWidgets.QPushButton(
+            "Reset Settings"
+        )
+        self.main_lay.addWidget(self.reset_settings_btn)
+
+        self.setLayout(self.main_lay)
+
 
 # Add an input field for rotation duration.
 # Add an input field for camera distance.
@@ -58,13 +110,7 @@ def create_turntable_platform():
 # Add a color selection option.
 # Add a checkbox for the ground plane.
 
-# Add a Create Turntable button.
-# Add a Create Camera button.
-# Add a Setup Lighting button.
-# Add a Preview Animation button.
-# Add a Reset Settings button.
-
-# Connect the GUI buttons and settings to their corresponding functions.
+# Connect the GUI buttons to their corresponding functions.
 
 # Test the tool with a 3D model.
 # Fix bugs and improve the interface.
