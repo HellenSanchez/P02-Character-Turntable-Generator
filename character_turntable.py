@@ -2,16 +2,28 @@
 import maya.cmds as cmds
 from PySide6 import QtWidgets, QtCore
 
-# Get the character objects selected by the user.
+# Get the 3D objects selected by the user.
 def get_selected_objects():
     selected_objects = cmds.ls(selection=True)
 
     if not selected_objects:
-        cmds.warning("Please select a character.")
+        cmds.warning("Please select an object.")
 
     return selected_objects
 
 # Automatically group the selected objects.
+def group_selected_objects():
+    selected_objects = get_selected_objects()
+
+    if not selected_objects:
+        return
+
+    object_group = cmds.group(
+        selected_objects,
+        name="object_GRP"
+    )
+
+    return object_group
 
 # Create a circular turntable platform.
 def create_turntable_platform():
@@ -54,5 +66,5 @@ def create_turntable_platform():
 
 # Connect the GUI buttons and settings to their corresponding functions.
 
-# Test the tool with different character models.
+# Test the tool with a 3D model.
 # Fix bugs and improve the interface.
