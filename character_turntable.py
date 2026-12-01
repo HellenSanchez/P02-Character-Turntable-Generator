@@ -38,6 +38,8 @@ def create_turntable_platform():
         name="turntablePlatform"
     )
 
+    cmds.move(0, 0.105, 0, platform[0])
+
     return platform
 
 
