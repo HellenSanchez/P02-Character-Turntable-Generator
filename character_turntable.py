@@ -4,6 +4,7 @@ from PySide6 import QtWidgets, QtCore
 from shiboken6 import wrapInstance
 import maya.OpenMayaUI as omui
 
+
 # Get the selected 3D models.
 def get_selected_3d_models():
     selected_3d_models = cmds.ls(selection=True)
@@ -12,6 +13,7 @@ def get_selected_3d_models():
         cmds.warning("Please select a 3D model.")
 
     return selected_3d_models
+
 
 # Automatically group the selected 3D models.
 def group_selected_3d_models():
@@ -27,6 +29,7 @@ def group_selected_3d_models():
 
     return model_group
 
+
 # Create a circular turntable platform.
 def create_turntable_platform():
     platform = cmds.polyCylinder(
@@ -37,18 +40,48 @@ def create_turntable_platform():
 
     return platform
 
-# Create a 360-degree rotation animation.
+
+# Create a 360-degree rotation animation for the selected 3D models.
+def create_rotation_animation():
+
+    model_group = cmds.ls("model_GRP")
+
+    if not model_group:
+        cmds.warning("Please create a model group first.")
+        return
+
+    # Set the starting rotation to 0 degrees.
+    cmds.setKeyframe(
+        model_group[0],
+        attribute="rotateY",
+        value=0,
+        time=1
+    )
+
+    # Set the ending rotation to 360 degrees.
+    cmds.setKeyframe(
+        model_group[0],
+        attribute="rotateY",
+        value=360,
+        time=120
+    )
+
+
 # Allow the user to adjust the rotation duration.
+
 
 # Automatically create a camera.
 # Allow the user to adjust the camera distance and angle.
+
 
 # Create a three-point lighting setup.
 # Allow the user to adjust light intensity.
 # Allow the user to enable or disable individual lights.
 
+
 # Allow the user to change the background color.
 # Add an option to enable or disable the ground plane.
+
 
 # Get the main Maya window.
 def get_main_maya_win():
@@ -110,7 +143,9 @@ class TurntableGeneratorGUI(QtWidgets.QDialog):
 # Add a color selection option.
 # Add a checkbox for the ground plane.
 
+
 # Connect the GUI buttons to their corresponding functions.
+
 
 # Test the tool with a 3D model.
 # Fix bugs and improve the interface.
