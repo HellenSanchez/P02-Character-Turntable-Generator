@@ -43,18 +43,36 @@ def create_turntable_platform():
     return platform
 
 
-# Create a 360-degree rotation animation for the selected 3D models.
+# Create the main turntable group.
+def create_turntable_group():
+    model_group = cmds.ls("model_GRP")
+    platform = cmds.ls("turntablePlatform")
+
+    if not model_group or not platform:
+        cmds.warning("Please create the model group and turntable platform first.")
+        return
+
+    turntable_group = cmds.group(
+        model_group[0],
+        platform[0],
+        name="turntable_GRP"
+    )
+
+    return turntable_group
+
+
+# Create a 360-degree rotation animation for the turntable.
 def create_rotation_animation():
 
-    model_group = cmds.ls("model_GRP")
+    turntable_group = cmds.ls("turntable_GRP")
 
-    if not model_group:
-        cmds.warning("Please create a model group first.")
+    if not turntable_group:
+        cmds.warning("Please create the turntable group first.")
         return
 
     # Set the starting rotation to 0 degrees.
     cmds.setKeyframe(
-        model_group[0],
+        turntable_group[0],
         attribute="rotateY",
         value=0,
         time=1
@@ -62,7 +80,7 @@ def create_rotation_animation():
 
     # Set the ending rotation to 360 degrees.
     cmds.setKeyframe(
-        model_group[0],
+        turntable_group[0],
         attribute="rotateY",
         value=360,
         time=120
