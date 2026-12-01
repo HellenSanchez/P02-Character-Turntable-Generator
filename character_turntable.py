@@ -1,5 +1,6 @@
 # Import Maya commands and PySide6 modules.
 import maya.cmds as cmds
+import math
 from PySide6 import QtWidgets, QtCore
 from shiboken6 import wrapInstance
 import maya.OpenMayaUI as omui
@@ -49,7 +50,9 @@ def create_turntable_group():
     platform = cmds.ls("turntablePlatform")
 
     if not model_group or not platform:
-        cmds.warning("Please create the model group and turntable platform first.")
+        cmds.warning(
+            "Please create the model group and turntable platform first."
+        )
         return
 
     turntable_group = cmds.group(
@@ -109,24 +112,37 @@ def create_rotation_animation(rotation_duration=5):
 
 
 # Automatically create and position a camera.
-def create_camera():
+def create_camera(camera_distance=10, camera_angle=30):
+
     camera = cmds.camera(
         name="turntableCamera"
     )
 
+    # Convert the camera angle to radians.
+    angle_radians = math.radians(camera_angle)
+
+    # Calculate the camera position.
+    horizontal_distance = camera_distance * math.cos(angle_radians)
+    vertical_distance = camera_distance * math.sin(angle_radians)
+
+    camera_x = horizontal_distance * 0.7071
+    camera_y = vertical_distance
+    camera_z = horizontal_distance * 0.7071
+
+    # Set the camera position.
     cmds.setAttr(
         camera[0] + ".translateX",
-        7
+        camera_x
     )
 
     cmds.setAttr(
         camera[0] + ".translateY",
-        5
+        camera_y
     )
 
     cmds.setAttr(
         camera[0] + ".translateZ",
-        7
+        camera_z
     )
 
     # Create a target at the center of the platform.
@@ -137,7 +153,10 @@ def create_camera():
     # Make the camera look at the target.
     cmds.aimConstraint(
         camera_target[0],
-        camera[0]
+        camera[0],
+        aimVector=(0, 0, -1),
+        upVector=(0, 1, 0),
+        worldUpType="scene"
     )
 
     return camera
@@ -228,6 +247,11 @@ class TurntableGeneratorGUI(QtWidgets.QDialog):
         # Connect the Create Turntable button.
         self.create_turntable_btn.clicked.connect(self.create_turntable)
 
+        # Connect the Create Camera button.
+        self.create_camera_btn.clicked.connect(
+            self.create_camera_from_settings
+        )
+
         self.setLayout(self.main_lay)
 
     # Create the turntable using the selected settings.
@@ -249,9 +273,13 @@ class TurntableGeneratorGUI(QtWidgets.QDialog):
 
         create_rotation_animation(rotation_duration)
 
+    # Create the camera using the selected settings.
+    def create_camera_from_settings(self):
 
-# Allow the user to adjust the camera distance.
-# Allow the user to adjust the camera angle.
+        camera_distance = self.camera_distance_input.value()
+        camera_angle = self.camera_angle_input.value()
+
+        create_camera(camera_distance, camera_angle)
 
 
 # Create a three-point lighting setup.
