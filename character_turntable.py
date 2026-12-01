@@ -143,21 +143,6 @@ def create_camera():
     return camera
 
 
-# Allow the user to adjust the rotation duration.
-
-
-# Allow the user to adjust the camera distance and angle.
-
-
-# Create a three-point lighting setup.
-# Allow the user to adjust light intensity.
-# Allow the user to enable or disable individual lights.
-
-
-# Allow the user to change the background color.
-# Add an option to enable or disable the ground plane.
-
-
 # Get the main Maya window.
 def get_main_maya_win():
     main_win = omui.MQtUtil.mainWindow()
@@ -187,6 +172,28 @@ class TurntableGeneratorGUI(QtWidgets.QDialog):
         self.rotation_duration_input.setRange(1, 60)
         self.rotation_duration_input.setValue(5)
         self.main_lay.addWidget(self.rotation_duration_input)
+
+        # Add an input field for camera distance.
+        self.camera_distance_label = QtWidgets.QLabel(
+            "Camera Distance:"
+        )
+        self.main_lay.addWidget(self.camera_distance_label)
+
+        self.camera_distance_input = QtWidgets.QSpinBox()
+        self.camera_distance_input.setRange(1, 50)
+        self.camera_distance_input.setValue(10)
+        self.main_lay.addWidget(self.camera_distance_input)
+
+        # Add an input field for camera angle.
+        self.camera_angle_label = QtWidgets.QLabel(
+            "Camera Angle:"
+        )
+        self.main_lay.addWidget(self.camera_angle_label)
+
+        self.camera_angle_input = QtWidgets.QSpinBox()
+        self.camera_angle_input.setRange(0, 90)
+        self.camera_angle_input.setValue(30)
+        self.main_lay.addWidget(self.camera_angle_input)
 
         # Add a Create Turntable button.
         self.create_turntable_btn = QtWidgets.QPushButton(
@@ -243,12 +250,17 @@ class TurntableGeneratorGUI(QtWidgets.QDialog):
         create_rotation_animation(rotation_duration)
 
 
-# Add an input field for camera distance.
-# Add an input field for camera angle.
-# Add a slider for light intensity.
-# Add checkboxes for individual lights.
-# Add a color selection option.
-# Add a checkbox for the ground plane.
+# Allow the user to adjust the camera distance.
+# Allow the user to adjust the camera angle.
+
+
+# Create a three-point lighting setup.
+# Allow the user to adjust light intensity.
+# Allow the user to enable or disable individual lights.
+
+
+# Allow the user to change the background color.
+# Add an option to enable or disable the ground plane.
 
 
 # Connect the GUI buttons to their corresponding functions.
