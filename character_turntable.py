@@ -89,6 +89,24 @@ def create_rotation_animation(rotation_duration=5):
         time=end_frame
     )
 
+    # Set linear interpolation for the rotation animation.
+    cmds.keyTangent(
+        turntable_group[0],
+        attribute="rotateY",
+        inTangentType="linear",
+        outTangentType="linear"
+    )
+
+    # Update the playback range.
+    cmds.playbackOptions(
+        min=1,
+        max=end_frame,
+        animationEndTime=end_frame
+    )
+
+    # Set the current time to the starting frame.
+    cmds.currentTime(1)
+
 
 # Allow the user to adjust the rotation duration.
 
@@ -125,6 +143,17 @@ class TurntableGeneratorGUI(QtWidgets.QDialog):
     def create_layout(self):
         self.main_lay = QtWidgets.QVBoxLayout()
 
+        # Add an input field for rotation duration.
+        self.rotation_duration_label = QtWidgets.QLabel(
+            "Rotation Duration (seconds):"
+        )
+        self.main_lay.addWidget(self.rotation_duration_label)
+
+        self.rotation_duration_input = QtWidgets.QSpinBox()
+        self.rotation_duration_input.setRange(1, 60)
+        self.rotation_duration_input.setValue(5)
+        self.main_lay.addWidget(self.rotation_duration_input)
+
         # Add a Create Turntable button.
         self.create_turntable_btn = QtWidgets.QPushButton(
             "Create Turntable"
@@ -155,10 +184,31 @@ class TurntableGeneratorGUI(QtWidgets.QDialog):
         )
         self.main_lay.addWidget(self.reset_settings_btn)
 
+        # Connect the Create Turntable button.
+        self.create_turntable_btn.clicked.connect(self.create_turntable)
+
         self.setLayout(self.main_lay)
 
+    # Create the turntable using the selected settings.
+    def create_turntable(self):
 
-# Add an input field for rotation duration.
+        model_group = group_selected_3d_models()
+
+        if not model_group:
+            return
+
+        create_turntable_platform()
+
+        turntable_group = create_turntable_group()
+
+        if not turntable_group:
+            return
+
+        rotation_duration = self.rotation_duration_input.value()
+
+        create_rotation_animation(rotation_duration)
+
+
 # Add an input field for camera distance.
 # Add an input field for camera angle.
 # Add a slider for light intensity.
