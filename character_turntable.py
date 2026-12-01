@@ -108,10 +108,44 @@ def create_rotation_animation(rotation_duration=5):
     cmds.currentTime(1)
 
 
+# Automatically create and position a camera.
+def create_camera():
+    camera = cmds.camera(
+        name="turntableCamera"
+    )
+
+    cmds.setAttr(
+        camera[0] + ".translateX",
+        7
+    )
+
+    cmds.setAttr(
+        camera[0] + ".translateY",
+        5
+    )
+
+    cmds.setAttr(
+        camera[0] + ".translateZ",
+        7
+    )
+
+    # Create a target at the center of the platform.
+    camera_target = cmds.spaceLocator(
+        name="cameraTarget"
+    )
+
+    # Make the camera look at the target.
+    cmds.aimConstraint(
+        camera_target[0],
+        camera[0]
+    )
+
+    return camera
+
+
 # Allow the user to adjust the rotation duration.
 
 
-# Automatically create a camera.
 # Allow the user to adjust the camera distance and angle.
 
 
