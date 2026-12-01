@@ -62,13 +62,16 @@ def create_turntable_group():
 
 
 # Create a 360-degree rotation animation for the turntable.
-def create_rotation_animation():
+def create_rotation_animation(rotation_duration=5):
 
     turntable_group = cmds.ls("turntable_GRP")
 
     if not turntable_group:
         cmds.warning("Please create the turntable group first.")
         return
+
+    # Calculate the ending frame based on the rotation duration.
+    end_frame = rotation_duration * 24
 
     # Set the starting rotation to 0 degrees.
     cmds.setKeyframe(
@@ -83,7 +86,7 @@ def create_rotation_animation():
         turntable_group[0],
         attribute="rotateY",
         value=360,
-        time=120
+        time=end_frame
     )
 
 
