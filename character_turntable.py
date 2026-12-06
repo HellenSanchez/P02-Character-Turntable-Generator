@@ -279,6 +279,25 @@ class TurntableGeneratorGUI(QtWidgets.QDialog):
         self.light_intensity_slider.setValue(5)
         self.main_lay.addWidget(self.light_intensity_slider)
 
+        # Add checkboxes for individual lights.
+        self.key_light_checkbox = QtWidgets.QCheckBox(
+            "Key Light"
+        )
+        self.key_light_checkbox.setChecked(True)
+        self.main_lay.addWidget(self.key_light_checkbox)
+
+        self.fill_light_checkbox = QtWidgets.QCheckBox(
+            "Fill Light"
+        )
+        self.fill_light_checkbox.setChecked(True)
+        self.main_lay.addWidget(self.fill_light_checkbox)
+
+        self.back_light_checkbox = QtWidgets.QCheckBox(
+            "Back Light"
+        )
+        self.back_light_checkbox.setChecked(True)
+        self.main_lay.addWidget(self.back_light_checkbox)
+
         # Add a Create Turntable button.
         self.create_turntable_btn = QtWidgets.QPushButton(
             "Create Turntable"
@@ -320,6 +339,19 @@ class TurntableGeneratorGUI(QtWidgets.QDialog):
         # Connect the light intensity slider.
         self.light_intensity_slider.valueChanged.connect(
             self.update_light_intensity
+        )
+
+        # Connect the light checkboxes.
+        self.key_light_checkbox.toggled.connect(
+            lambda enabled: self.toggle_light("keyLight", enabled)
+        )
+
+        self.fill_light_checkbox.toggled.connect(
+            lambda enabled: self.toggle_light("fillLight", enabled)
+        )
+
+        self.back_light_checkbox.toggled.connect(
+            lambda enabled: self.toggle_light("backLight", enabled)
         )
 
         self.setLayout(self.main_lay)
@@ -377,8 +409,20 @@ class TurntableGeneratorGUI(QtWidgets.QDialog):
                         light_intensity * intensity_factor
                     )
 
+    # Enable or disable an individual light.
+    def toggle_light(self, light_name, enabled):
 
-# Allow the user to enable or disable individual lights.
+        if cmds.objExists(light_name):
+            light_shapes = cmds.listRelatives(
+                light_name,
+                shapes=True
+            )
+
+            if light_shapes:
+                cmds.setAttr(
+                    light_shapes[0] + ".visibility",
+                    enabled
+                )
 
 
 # Allow the user to change the background color.
