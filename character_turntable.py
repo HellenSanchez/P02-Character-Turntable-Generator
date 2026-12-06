@@ -162,6 +162,58 @@ def create_camera(camera_distance=10, camera_angle=30):
     return camera
 
 
+# Create a three-point lighting setup.
+def create_three_point_lighting(light_intensity=5):
+
+    # Create the key light.
+    key_light = cmds.pointLight(
+        name="keyLight",
+        intensity=light_intensity
+    )
+
+    key_light_transform = cmds.listRelatives(
+        key_light,
+        parent=True
+    )[0]
+
+    cmds.xform(
+        key_light_transform,
+        translation=(-5, 5, 6)
+    )
+
+    # Create the fill light.
+    fill_light = cmds.pointLight(
+        name="fillLight",
+        intensity=light_intensity * 0.8
+    )
+
+    fill_light_transform = cmds.listRelatives(
+        fill_light,
+        parent=True
+    )[0]
+
+    cmds.xform(
+        fill_light_transform,
+        translation=(5, 5, 6)
+    )
+
+    # Create the back light.
+    back_light = cmds.pointLight(
+        name="backLight",
+        intensity=light_intensity * 0.4
+    )
+
+    back_light_transform = cmds.listRelatives(
+        back_light,
+        parent=True
+    )[0]
+
+    cmds.xform(
+        back_light_transform,
+        translation=(0, 4, -7)
+    )
+
+
 # Get the main Maya window.
 def get_main_maya_win():
     main_win = omui.MQtUtil.mainWindow()
@@ -214,6 +266,19 @@ class TurntableGeneratorGUI(QtWidgets.QDialog):
         self.camera_angle_input.setValue(30)
         self.main_lay.addWidget(self.camera_angle_input)
 
+        # Add a slider for light intensity.
+        self.light_intensity_label = QtWidgets.QLabel(
+            "Light Intensity: 5"
+        )
+        self.main_lay.addWidget(self.light_intensity_label)
+
+        self.light_intensity_slider = QtWidgets.QSlider(
+            QtCore.Qt.Orientation.Horizontal
+        )
+        self.light_intensity_slider.setRange(1, 10)
+        self.light_intensity_slider.setValue(5)
+        self.main_lay.addWidget(self.light_intensity_slider)
+
         # Add a Create Turntable button.
         self.create_turntable_btn = QtWidgets.QPushButton(
             "Create Turntable"
@@ -252,6 +317,11 @@ class TurntableGeneratorGUI(QtWidgets.QDialog):
             self.create_camera_from_settings
         )
 
+        # Connect the light intensity slider.
+        self.light_intensity_slider.valueChanged.connect(
+            self.update_light_intensity
+        )
+
         self.setLayout(self.main_lay)
 
     # Create the turntable using the selected settings.
@@ -281,41 +351,33 @@ class TurntableGeneratorGUI(QtWidgets.QDialog):
 
         create_camera(camera_distance, camera_angle)
 
+    # Update the light intensity.
+    def update_light_intensity(self, light_intensity):
 
-# Create a three-point lighting setup.
-def create_three_point_lighting():
+        self.light_intensity_label.setText(
+            "Light Intensity: " + str(light_intensity)
+        )
 
-    # Create the key light.
-    key_light = cmds.pointLight(
-        name="keyLight",
-        intensity=1
-    )
-    cmds.xform(
-        key_light,
-        translation=(-5, 5, 5)
-    )
+        lights = {
+            "keyLight": 1.0,
+            "fillLight": 0.8,
+            "backLight": 0.4
+        }
 
-    # Create the fill light.
-    fill_light = cmds.pointLight(
-        name="fillLight",
-        intensity=0.5
-    )
-    cmds.xform(
-        fill_light,
-        translation=(5, 3, 5)
-    )
+        for light, intensity_factor in lights.items():
+            if cmds.objExists(light):
+                light_shapes = cmds.listRelatives(
+                    light,
+                    shapes=True
+                )
 
-    # Create the back light.
-    back_light = cmds.pointLight(
-        name="backLight",
-        intensity=0.8
-    )
-    cmds.xform(
-        back_light,
-        translation=(0, 5, -5)
-    )
+                if light_shapes:
+                    cmds.setAttr(
+                        light_shapes[0] + ".intensity",
+                        light_intensity * intensity_factor
+                    )
 
-# Allow the user to adjust light intensity.
+
 # Allow the user to enable or disable individual lights.
 
 
