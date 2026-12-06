@@ -440,6 +440,11 @@ class TurntableGeneratorGUI(QtWidgets.QDialog):
             self.preview_animation
         )
 
+        # Connect the Reset Settings button.
+        self.reset_settings_btn.clicked.connect(
+            self.reset_settings
+        )
+
         # Connect the light intensity slider.
         self.light_intensity_slider.valueChanged.connect(
             self.update_light_intensity
@@ -533,6 +538,25 @@ class TurntableGeneratorGUI(QtWidgets.QDialog):
 
         cmds.currentTime(1)
         cmds.play(forward=True)
+
+    # Reset the GUI settings to their default values.
+    def reset_settings(self):
+
+        self.rotation_duration_input.setValue(5)
+
+        self.camera_distance_input.setValue(10)
+
+        self.camera_angle_input.setValue(30)
+
+        self.light_intensity_slider.setValue(5)
+
+        self.key_light_checkbox.setChecked(True)
+
+        self.fill_light_checkbox.setChecked(True)
+
+        self.back_light_checkbox.setChecked(True)
+
+        self.ground_plane_checkbox.setChecked(False)
 
     # Update the light intensity.
     def update_light_intensity(self, light_intensity):
