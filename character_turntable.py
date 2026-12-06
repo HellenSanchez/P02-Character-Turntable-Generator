@@ -165,48 +165,90 @@ def create_camera(camera_distance=10, camera_angle=30):
 # Create a three-point lighting setup.
 def create_three_point_lighting(light_intensity=5):
 
-    # Create the key light.
-    key_light = cmds.pointLight(
-        name="keyLight",
-        intensity=light_intensity
+    # Create or update the key light.
+    if cmds.objExists("keyLight"):
+        key_light_transform = "keyLight"
+    else:
+        key_light = cmds.pointLight(
+            name="keyLight",
+            intensity=light_intensity
+        )
+
+        key_light_transform = cmds.listRelatives(
+            key_light,
+            parent=True
+        )[0]
+
+    key_light_shapes = cmds.listRelatives(
+        key_light_transform,
+        shapes=True
     )
 
-    key_light_transform = cmds.listRelatives(
-        key_light,
-        parent=True
-    )[0]
+    if key_light_shapes:
+        cmds.setAttr(
+            key_light_shapes[0] + ".intensity",
+            light_intensity
+        )
 
     cmds.xform(
         key_light_transform,
         translation=(-5, 5, 6)
     )
 
-    # Create the fill light.
-    fill_light = cmds.pointLight(
-        name="fillLight",
-        intensity=light_intensity * 0.8
+    # Create or update the fill light.
+    if cmds.objExists("fillLight"):
+        fill_light_transform = "fillLight"
+    else:
+        fill_light = cmds.pointLight(
+            name="fillLight",
+            intensity=light_intensity * 0.8
+        )
+
+        fill_light_transform = cmds.listRelatives(
+            fill_light,
+            parent=True
+        )[0]
+
+    fill_light_shapes = cmds.listRelatives(
+        fill_light_transform,
+        shapes=True
     )
 
-    fill_light_transform = cmds.listRelatives(
-        fill_light,
-        parent=True
-    )[0]
+    if fill_light_shapes:
+        cmds.setAttr(
+            fill_light_shapes[0] + ".intensity",
+            light_intensity * 0.8
+        )
 
     cmds.xform(
         fill_light_transform,
         translation=(5, 5, 6)
     )
 
-    # Create the back light.
-    back_light = cmds.pointLight(
-        name="backLight",
-        intensity=light_intensity * 0.4
+    # Create or update the back light.
+    if cmds.objExists("backLight"):
+        back_light_transform = "backLight"
+    else:
+        back_light = cmds.pointLight(
+            name="backLight",
+            intensity=light_intensity * 0.4
+        )
+
+        back_light_transform = cmds.listRelatives(
+            back_light,
+            parent=True
+        )[0]
+
+    back_light_shapes = cmds.listRelatives(
+        back_light_transform,
+        shapes=True
     )
 
-    back_light_transform = cmds.listRelatives(
-        back_light,
-        parent=True
-    )[0]
+    if back_light_shapes:
+        cmds.setAttr(
+            back_light_shapes[0] + ".intensity",
+            light_intensity * 0.4
+        )
 
     cmds.xform(
         back_light_transform,
@@ -388,6 +430,11 @@ class TurntableGeneratorGUI(QtWidgets.QDialog):
             self.create_camera_from_settings
         )
 
+        # Connect the Setup Lighting button.
+        self.setup_lighting_btn.clicked.connect(
+            self.setup_lighting_from_settings
+        )
+
         # Connect the light intensity slider.
         self.light_intensity_slider.valueChanged.connect(
             self.update_light_intensity
@@ -449,6 +496,28 @@ class TurntableGeneratorGUI(QtWidgets.QDialog):
         camera_angle = self.camera_angle_input.value()
 
         create_camera(camera_distance, camera_angle)
+
+    # Create the lighting using the selected intensity.
+    def setup_lighting_from_settings(self):
+
+        light_intensity = self.light_intensity_slider.value()
+
+        create_three_point_lighting(light_intensity)
+
+        self.toggle_light(
+            "keyLight",
+            self.key_light_checkbox.isChecked()
+        )
+
+        self.toggle_light(
+            "fillLight",
+            self.fill_light_checkbox.isChecked()
+        )
+
+        self.toggle_light(
+            "backLight",
+            self.back_light_checkbox.isChecked()
+        )
 
     # Update the light intensity.
     def update_light_intensity(self, light_intensity):
