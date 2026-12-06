@@ -214,6 +214,24 @@ def create_three_point_lighting(light_intensity=5):
     )
 
 
+# Create a ground plane.
+def create_ground_plane():
+
+    if cmds.objExists("groundPlane"):
+        cmds.setAttr("groundPlane.visibility", True)
+        return
+
+    ground_plane = cmds.polyPlane(
+        width=20,
+        height=20,
+        name="groundPlane"
+    )
+
+    cmds.move(0, 0, 0, ground_plane[0])
+
+    return ground_plane
+
+
 # Get the main Maya window.
 def get_main_maya_win():
     main_win = omui.MQtUtil.mainWindow()
@@ -317,6 +335,21 @@ class TurntableGeneratorGUI(QtWidgets.QDialog):
         )
         self.main_lay.addWidget(self.reset_background_btn)
 
+        # Add a checkbox for the ground plane.
+        self.ground_plane_checkbox = QtWidgets.QCheckBox(
+            "Enable Ground Plane"
+        )
+
+        if cmds.objExists("groundPlane"):
+            ground_plane_visible = cmds.getAttr(
+                "groundPlane.visibility"
+            )
+            self.ground_plane_checkbox.setChecked(
+                ground_plane_visible
+            )
+
+        self.main_lay.addWidget(self.ground_plane_checkbox)
+
         # Add a Create Turntable button.
         self.create_turntable_btn = QtWidgets.QPushButton(
             "Create Turntable"
@@ -381,6 +414,11 @@ class TurntableGeneratorGUI(QtWidgets.QDialog):
         # Connect the Reset Background button.
         self.reset_background_btn.clicked.connect(
             self.reset_background_color
+        )
+
+        # Connect the ground plane checkbox.
+        self.ground_plane_checkbox.toggled.connect(
+            self.toggle_ground_plane
         )
 
         self.setLayout(self.main_lay)
@@ -482,11 +520,14 @@ class TurntableGeneratorGUI(QtWidgets.QDialog):
             self.original_background_color[2]
         )
 
+    # Enable or disable the ground plane.
+    def toggle_ground_plane(self, enabled):
 
-# Add an option to enable or disable the ground plane.
+        if enabled:
+            create_ground_plane()
 
-
-# Connect the GUI buttons to their corresponding functions.
+        elif cmds.objExists("groundPlane"):
+            cmds.setAttr("groundPlane.visibility", False)
 
 
 # Test the tool with a 3D model.
