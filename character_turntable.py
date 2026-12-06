@@ -227,6 +227,13 @@ class TurntableGeneratorGUI(QtWidgets.QDialog):
         super().__init__(parent=get_main_maya_win())
         self.setWindowTitle("3D Model Turntable Generator")
         self.setWindowFlag(QtCore.Qt.WindowType.Tool)
+
+        # Save the original Maya viewport background color.
+        self.original_background_color = cmds.displayRGBColor(
+            "background",
+            query=True
+        )
+
         self.create_layout()
 
     # Create the main layout.
@@ -298,6 +305,18 @@ class TurntableGeneratorGUI(QtWidgets.QDialog):
         self.back_light_checkbox.setChecked(True)
         self.main_lay.addWidget(self.back_light_checkbox)
 
+        # Add a Change Background Color button.
+        self.background_color_btn = QtWidgets.QPushButton(
+            "Change Background Color"
+        )
+        self.main_lay.addWidget(self.background_color_btn)
+
+        # Add a Reset Background button.
+        self.reset_background_btn = QtWidgets.QPushButton(
+            "Reset Background"
+        )
+        self.main_lay.addWidget(self.reset_background_btn)
+
         # Add a Create Turntable button.
         self.create_turntable_btn = QtWidgets.QPushButton(
             "Create Turntable"
@@ -352,6 +371,16 @@ class TurntableGeneratorGUI(QtWidgets.QDialog):
 
         self.back_light_checkbox.toggled.connect(
             lambda enabled: self.toggle_light("backLight", enabled)
+        )
+
+        # Connect the background color button.
+        self.background_color_btn.clicked.connect(
+            self.change_background_color
+        )
+
+        # Connect the Reset Background button.
+        self.reset_background_btn.clicked.connect(
+            self.reset_background_color
         )
 
         self.setLayout(self.main_lay)
@@ -424,8 +453,36 @@ class TurntableGeneratorGUI(QtWidgets.QDialog):
                     enabled
                 )
 
+    # Change the Maya viewport background color.
+    def change_background_color(self):
 
-# Allow the user to change the background color.
+        selected_color = QtWidgets.QColorDialog.getColor(
+            parent=self
+        )
+
+        if selected_color.isValid():
+            red = selected_color.redF()
+            green = selected_color.greenF()
+            blue = selected_color.blueF()
+
+            cmds.displayRGBColor(
+                "background",
+                red,
+                green,
+                blue
+            )
+
+    # Restore the original Maya viewport background color.
+    def reset_background_color(self):
+
+        cmds.displayRGBColor(
+            "background",
+            self.original_background_color[0],
+            self.original_background_color[1],
+            self.original_background_color[2]
+        )
+
+
 # Add an option to enable or disable the ground plane.
 
 
