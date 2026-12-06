@@ -283,6 +283,38 @@ class TurntableGeneratorGUI(QtWidgets.QDialog):
 
 
 # Create a three-point lighting setup.
+def create_three_point_lighting():
+
+    # Create the key light.
+    key_light = cmds.pointLight(
+        name="keyLight",
+        intensity=1
+    )
+    cmds.xform(
+        key_light,
+        translation=(-5, 5, 5)
+    )
+
+    # Create the fill light.
+    fill_light = cmds.pointLight(
+        name="fillLight",
+        intensity=0.5
+    )
+    cmds.xform(
+        fill_light,
+        translation=(5, 3, 5)
+    )
+
+    # Create the back light.
+    back_light = cmds.pointLight(
+        name="backLight",
+        intensity=0.8
+    )
+    cmds.xform(
+        back_light,
+        translation=(0, 5, -5)
+    )
+
 # Allow the user to adjust light intensity.
 # Allow the user to enable or disable individual lights.
 
