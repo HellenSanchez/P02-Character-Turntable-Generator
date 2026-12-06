@@ -435,6 +435,11 @@ class TurntableGeneratorGUI(QtWidgets.QDialog):
             self.setup_lighting_from_settings
         )
 
+        # Connect the Preview Animation button.
+        self.preview_animation_btn.clicked.connect(
+            self.preview_animation
+        )
+
         # Connect the light intensity slider.
         self.light_intensity_slider.valueChanged.connect(
             self.update_light_intensity
@@ -518,6 +523,16 @@ class TurntableGeneratorGUI(QtWidgets.QDialog):
             "backLight",
             self.back_light_checkbox.isChecked()
         )
+
+    # Preview the turntable animation.
+    def preview_animation(self):
+
+        if not cmds.objExists("turntable_GRP"):
+            cmds.warning("Please create the turntable first.")
+            return
+
+        cmds.currentTime(1)
+        cmds.play(forward=True)
 
     # Update the light intensity.
     def update_light_intensity(self, light_intensity):
